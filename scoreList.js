@@ -133,10 +133,10 @@ const scoreList = [
     ]
 ]
 
-function getScore(person, han, fu, hora){
+function getScore(person, han, fu, hora) {
     let hanIndex = -1;
     let fuIndex = -1;
-    switch(han){
+    switch (han) {
         case 1: hanIndex = 0; break;
         case 2: hanIndex = 1; break;
         case 3: hanIndex = 2; break;
@@ -150,10 +150,10 @@ function getScore(person, han, fu, hora){
         case 11:
         case 12: hanIndex = 7; break;
         default:
-            if(han >= 13) hanIndex = 8;
+            if (han >= 13) hanIndex = 8;
             break;
     }
-    switch(fu){
+    switch (fu) {
         case 20: fuIndex = 0; break;
         case 25: fuIndex = 1; break;
         case 30: fuIndex = 2; break;
@@ -167,6 +167,9 @@ function getScore(person, han, fu, hora){
         case 110: fuIndex = 10; break;
     }
 
+    if (hanIndex === -1 || fuIndex === -1) {
+        return [0, 0, 0, 0, 0, "計算エラー"];
+    }
     return scoreList[hanIndex][fuIndex];
 }
 
