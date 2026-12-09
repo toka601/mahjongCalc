@@ -1,104 +1,123 @@
-document.getElementById("resultButton").addEventListener(
-    "click",
-    ()=>{
+function formatNumber(num) {
+    return num.toLocaleString("ja-JP");
+}
 
-        const jicha = document.querySelector('input[name="jicha"]:checked')?.value;
-        if(!jicha){
-            // 記載していない箇所がある(自家)
-            console.log("無記入の欄がある");
-            return;
-        }
-        const han = document.getElementById("han").value;
-        let point = 20;
-        const hora = document.querySelector('input[name="hora"]:checked')?.value;
-        const chun_m3 = document.getElementById("chun_m3").value;
-        const chun_a3 = document.getElementById("chun_a3").value;
-        const chun_m4 = document.getElementById("chun_m4").value;
-        const chun_a4 = document.getElementById("chun_a4").value;
-        const yao_m3 = document.getElementById("yao_m3").value;
-        const yao_a3 = document.getElementById("yao_a3").value;
-        const yao_m4 = document.getElementById("yao_m4").value;
-        const yao_a4 = document.getElementById("yao_a4").value;
-        const janto = document.querySelector('input[name="janto"]:checked')?.value;
-        const machi = document.querySelector('input[name="machi"]:checked')?.value;
-        const exception = document.querySelector('input[name="exception"]:checked')?.value;
+function updateMentsuLimits() {
+    const selects = Array.from(document.querySelectorAll(".mentsu"));
+    const total = selects.reduce((sum, sel) => sum + parseInt(sel.value, 10), 0);
 
-        switch(hora){
-            case "tsumo":
-                point += 2;
-                break;
-            case "ron":
-                point += 10;
-                break;
-            default:
-                break;
-        }
-
-        switch(janto){
-            case "renfu":
-                point += 2;
-            case "jifu":
-            case "bafu":
-            case "sangen":
-                point += 2;
-                break;
-            default:
-                break;
-        }
-
-        switch(machi){
-            case "tanki":
-            case "kanchan":
-            case "penchan":
-                point += 2;
-                break;
-            default:
-                break;
-        }
-        
-        point +=  2*parseInt(chun_m3,10) +  4*parseInt(yao_m3,10)
-               +  4*parseInt(chun_a3,10) +  8*parseInt(yao_a3,10)
-               +  8*parseInt(chun_m4,10) + 16*parseInt(yao_m4,10)
-               + 16*parseInt(chun_a4,10) + 32*parseInt(yao_a4,10);
-
-        // 繰り上げた符
-        let resultPoint = Math.ceil(point / 10) * 10;
-
-        if(exception === "pinfu" && hora === "tsumo"){
-            // 平和のツモ
-            resultPoint = 20;
-        }else if(exception === "chitoi"){
-            resultPoint = 25;
-        }else{
-            resultPoint = Math.max(resultPoint, 30);
-        }
-
-        // ツモ(子to子), ツモ(子to親), ロン(子to), ツモ(親to), ロン(親to)
-        const score = getScore(jicha, Number(han), resultPoint, hora);
-
-        document.getElementById("resultFu").textContent = point + "符 → " + resultPoint + "符";
-        
-        if(hora === "tsumo"){
-            if(jicha === "parent"){
-                document.getElementById("resultScore0").textContent = "子: " + (score[3] * 100) + "点";
-                document.getElementById("resultScore1").textContent = "";
-                document.getElementById("resultScoreT").textContent = "計: " + ((score[3] + score[3]) * 100) + "点";
-            }else{
-                document.getElementById("resultScore0").textContent = "子: " + (score[0] * 100) + "点";
-                document.getElementById("resultScore1").textContent = "親: " + (score[1] * 100)+ "点";
-                document.getElementById("resultScoreT").textContent = "計: " + ((score[0] + score[1]) * 100) + "点";
-            }
-        }else{// ロン
-            if(jicha === "parent"){
-                document.getElementById("resultScore0").textContent = "";
-                document.getElementById("resultScore1").textContent = "";
-                document.getElementById("resultScoreT").textContent = "計: " + (score[4] * 100) + "点";
-            }else{
-                document.getElementById("resultScore0").textContent = "";
-                document.getElementById("resultScore1").textContent = "";
-                document.getElementById("resultScoreT").textContent = "計: " + (score[2] * 100) + "点";
-            }
-        }
-        document.getElementById("resultJudge").textContent = score[5];
+    const badge = document.getElementById("mentsuCountBadge");
+    if (badge) {
+        badge.textContent = `選択中: ${total} / 4`;
     }
-);
+
+    // 合計4面子を超えないように各selectのoptionを制御
+    selects.forEach(sel => {
+        const currentVal = parseInt(sel.value, 10);
+        const maxAllowed = 4 - (total - currentVal);
+        Array.from(sel.options).forEach(opt => {
+            opt.disabled = parseInt(opt.value, 10) > maxAllowed;
+        });
+    });
+}
+
+function calculateScore() {
+    const jicha = document.querySelector('input[name="jicha"]:checked')?.value || "child";
+    const han = Number(document.getElementById("han").value);
+    const hora = document.querySelector('input[name="hora"]:checked')?.value || "naki_ron";
+
+    const chun_m3 = parseInt(document.getElementById("chun_m3").value, 10);
+    const chun_a3 = parseInt(document.getElementById("chun_a3").value, 10);
+    const chun_m4 = parseInt(document.getElementById("chun_m4").value, 10);
+    const chun_a4 = parseInt(document.getElementById("chun_a4").value, 10);
+    const yao_m3 = parseInt(document.getElementById("yao_m3").value, 10);
+    const yao_a3 = parseInt(document.getElementById("yao_a3").value, 10);
+    const yao_m4 = parseInt(document.getElementById("yao_m4").value, 10);
+    const yao_a4 = parseInt(document.getElementById("yao_a4").value, 10);
+
+    const janto = document.querySelector('input[name="janto"]:checked')?.value;
+    const machi = document.querySelector('input[name="machi"]:checked')?.value;
+    const exception = document.querySelector('input[name="exception"]:checked')?.value;
+
+    // 副底20符
+    let point = 20;
+
+    // 和了方法
+    if (hora === "tsumo") point += 2;
+    else if (hora === "ron") point += 10;
+
+    // 雀頭
+    if (janto === "renfu") point += 4;
+    else if (janto === "jifu" || janto === "bafu" || janto === "sangen") point += 2;
+
+    // 待ち
+    if (machi === "tanki" || machi === "kanchan" || machi === "penchan") point += 2;
+
+    // 面子
+    point += 2 * chun_m3 + 4 * yao_m3
+           + 4 * chun_a3 + 8 * yao_a3
+           + 8 * chun_m4 + 16 * yao_m4
+           + 16 * chun_a4 + 32 * yao_a4;
+
+    // 切り上げ
+    let resultPoint = Math.ceil(point / 10) * 10;
+
+    // 例外処理
+    if (exception === "pinfu") {
+        if (hora === "tsumo") {
+            point = 20;
+            resultPoint = 20;
+        } else {
+            point = 30;
+            resultPoint = 30;
+        }
+    } else if (exception === "chitoi") {
+        point = 25;
+        resultPoint = 25;
+    } else {
+        resultPoint = Math.max(resultPoint, 30);
+    }
+
+    resultPoint = Math.min(resultPoint, 110);
+
+    // 点数取得
+    const score = getScore(jicha, han, resultPoint, hora);
+
+    document.getElementById("resultFu").textContent = `${point}符 → ${resultPoint}符（${han}飜）`;
+
+    if (hora === "tsumo") {
+        if (jicha === "parent") {
+            const childPay = score[3] * 100;
+            document.getElementById("resultScore0").textContent = `子: ${formatNumber(childPay)}点オール`;
+            document.getElementById("resultScore1").textContent = "";
+            document.getElementById("resultScoreT").textContent = `${formatNumber(childPay * 3)}点`;
+        } else {
+            const childPay = score[0] * 100;
+            const parentPay = score[1] * 100;
+            document.getElementById("resultScore0").textContent = `子: ${formatNumber(childPay)}点`;
+            document.getElementById("resultScore1").textContent = `親: ${formatNumber(parentPay)}点`;
+            document.getElementById("resultScoreT").textContent = `${formatNumber(childPay * 2 + parentPay)}点`;
+        }
+    } else {
+        const totalScore = (jicha === "parent" ? score[4] : score[2]) * 100;
+        document.getElementById("resultScore0").textContent = "";
+        document.getElementById("resultScore1").textContent = "";
+        document.getElementById("resultScoreT").textContent = `${formatNumber(totalScore)}点`;
+    }
+
+    document.getElementById("resultJudge").textContent = score[5];
+}
+
+// 入力変更時にリアルタイム計算
+document.querySelectorAll('#inputWrap input, #inputWrap select').forEach(el => {
+    el.addEventListener("change", () => {
+        updateMentsuLimits();
+        calculateScore();
+    });
+});
+
+// 初期表示時に一度計算を実行
+window.addEventListener("DOMContentLoaded", () => {
+    updateMentsuLimits();
+    calculateScore();
+});
