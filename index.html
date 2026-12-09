@@ -1,326 +1,283 @@
 <!DOCTYPE html>
-
 <html lang="ja">
 
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>点数計算ツール</title>
-        <link rel="stylesheet" href="style.css">
-    </head>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>麻雀 点数計算ツール</title>
+    <link rel="stylesheet" href="style.css">
+</head>
 
-    <body>
-        <div id="header">
-            <header>点数計算ツール</header>
-
-            <button id="imageButton" class="imageButton">
-                <img src="info_icon.png" alt="ボタン">
+<body>
+    <header id="header">
+        <div class="headerLeft">
+            <h1>麻雀 点数計算</h1>
+        </div>
+        <div class="headerRight">
+            <button id="resetButton" type="button">リセット</button>
+            <button id="imageButton" class="imageButton" type="button" aria-label="ヘルプ・役一覧">
+                <img src="info_icon.png" alt="ヘルプ">
+                <span>役・点数表</span>
             </button>
         </div>
+    </header>
 
-        <!-- ポップアップ -->
-        <div id="popup" class="popupOverlay">
-
-            <div class="popupWindow">
-
-                <!-- タイトル -->
-                <div class="popupHeader">
-                    <header>ヘルプ</header>
-                    <button id="closeButton">×</button>
-                </div>
-
-                <div data-element="pages">
-
-                    <!--<button data-element="tab">試作段階</button>
-                    <div data-element="content">
-                        <h3>試作段階</h3>
-
-                        <div data-element="list">
-                            <div data-element="button">Abutton</div>
-                            <div data-element="item">Aitem1</div>
-                            <div data-element="list">
-                                <div data-element="button">Bbutton1</div>
-                                <div data-element="item">Bitem1</div>
-                            </div>
-                            <div data-element="list">
-                                <div data-element="button">Bbutton2</div>
-                                <div data-element="item">Bitem2</div>
-                            </div>
-                            <div data-element="item">Aitem2</div>
-                        </div>
-                    </div>-->
-
-                    <button data-element="tab">用語解説</button>
-                    <div data-element="content" id="descContent">
-                        <h3>用語解説</h3>
-                        <!-- descList.jsで記載 -->
-                    </div>
-
-                    <button data-element="tab">点数表(ロン)</button>
-                    <div data-element="content">
-                        <h3>点数表(ロン)</h3>
-                        <!-- scoreList.jsで記載 -->
-                        <div data-element="pages">
-
-                            <button data-element="tab">親</button>
-                            <div id="scoreList_rp" data-element="content" class="scoreList"></div>
-
-                            <button data-element="tab">子</button>
-                            <div id="scoreList_rc" data-element="content" class="scoreList"></div>
-                        </div>
-                    </div>
-
-                    <button data-element="tab">点数表(ツモ)</button>
-                    <div data-element="content">
-                        <div style="display: flex; margin: 0px 0px 10px 0px;"><h3 style="margin: 0px;">点数表(ツモ)</h3><h6 style="margin-top: auto;">※1人あたりの点数</h6></div>
-                        <!-- scoreList.jsで記載 -->
-
-                        <div data-element="pages">
-                            <button data-element="tab">親</button>
-                            <div id="scoreList_tp" data-element="content" class="scoreList"></div>
-                            <button data-element="tab">子→親</button>
-                            <div id="scoreList_tcp" data-element="content" class="scoreList"></div>
-                            <button data-element="tab">子→子</button>
-                            <div id="scoreList_tcc" data-element="content" class="scoreList"></div>
-                        </div>
-                    </div>
-
-                    <button data-element="tab">役一覧</button>
-                    <div data-element="content">
-                        <h3>役一覧</h3>
-                        <!-- yakuList.jsで記載 -->
-                        <div data-element="pages">
-                            <button data-element="tab">通常</button>
-                            <div data-element="content" id="normalYaku"></div>
-
-                            <button data-element="tab">通常 & ローカル役</button>
-                            <div data-element="content" id="totalYaku"></div>
-
-                            <button data-element="tab">ローカル役</button>
-                            <div data-element="content" id="localYaku"></div>
-                        </div>
-                    </div>
-
-                    <button data-element="tab">その他</button>
-                    <div data-element="content">
-                        <h3>その他</h3>
-
-                        ある程度完成した！ by作者・冬華
-                    </div>
-
-                </div>
+    <!-- ヘルプポップアップ -->
+    <div id="popup" class="popupOverlay">
+        <div class="popupWindow">
+            <div class="popupHeader">
+                <h2>ヘルプ・一覧表</h2>
+                <button id="closeButton" type="button" aria-label="閉じる">×</button>
             </div>
 
+            <div data-element="pages" class="rootPages">
+                <button data-element="tab" type="button">役一覧</button>
+                <div data-element="content" id="yakuListRoot">
+                    <div class="searchBoxWrap">
+                        <input type="search" id="yakuSearchInput" placeholder="役名・読み・条件で検索（例: ピンフ, 門前）">
+                    </div>
+                    <!-- タグ切り替えボタン（JSで自動生成） -->
+                    <div id="yakuTagFilter" class="tagFilterGroup"></div>
+                    <!-- 役一覧本体（JSで自動生成） -->
+                    <div id="yakuDynamicContainer" class="yakuDynamicContainer"></div>
+                </div>
+
+                <button data-element="tab" type="button">点数表(ロン)</button>
+                <div data-element="content">
+                    <div data-element="pages">
+                        <button data-element="tab" type="button">親</button>
+                        <div id="scoreList_rp" data-element="content" class="scoreList"></div>
+
+                        <button data-element="tab" type="button">子</button>
+                        <div id="scoreList_rc" data-element="content" class="scoreList"></div>
+                    </div>
+                </div>
+
+                <button data-element="tab" type="button">点数表(ツモ)</button>
+                <div data-element="content">
+                    <p class="tableNote">※1人あたりの支払い点数</p>
+                    <div data-element="pages">
+                        <button data-element="tab" type="button">親</button>
+                        <div id="scoreList_tp" data-element="content" class="scoreList"></div>
+
+                        <button data-element="tab" type="button">子→親</button>
+                        <div id="scoreList_tcp" data-element="content" class="scoreList"></div>
+
+                        <button data-element="tab" type="button">子→子</button>
+                        <div id="scoreList_tcc" data-element="content" class="scoreList"></div>
+                    </div>
+                </div>
+
+                <button data-element="tab" type="button">用語解説</button>
+                <div data-element="content" id="descContent">
+                    <!-- descList.jsで記載 -->
+                </div>
+
+                <button data-element="tab" type="button">その他</button>
+                <div data-element="content">
+                    <h3>このツールについて</h3>
+                    <hr class="divider">
+                    <p class="creditNote">
+                        ※ 画像は「<a href="https://mj-dragon.com/rule/" target="_blank" rel="noopener noreferrer">麻雀の雀龍.com（ルール解説あり）</a>」の無料麻雀牌画を利用しています。
+                    </p>
+                </div>
+            </div>
         </div>
+    </div>
 
+    <!-- メイン入力エリア -->
+    <main id="inputWrap">
+        <section class="card">
+            <div class="sectionTitle">自家</div>
+            <div class="chipGroup">
+                <label class="chip"><input type="radio" name="jicha" value="child" checked><span>子</span></label>
+                <label class="chip"><input type="radio" name="jicha" value="parent"><span>親</span></label>
+            </div>
+        </section>
 
+        <section class="card">
+            <div class="sectionTitle">飜数</div>
+            <div class="selectWrap">
+                <select id="han">
+                    <option value="1">1飜</option>
+                    <option value="2">2飜</option>
+                    <option value="3">3飜</option>
+                    <option value="4">4飜</option>
+                    <option value="5">5飜（満貫）</option>
+                    <option value="6">6飜（跳満）</option>
+                    <option value="7">7飜（跳満）</option>
+                    <option value="8">8飜（倍満）</option>
+                    <option value="9">9飜（倍満）</option>
+                    <option value="10">10飜（倍満）</option>
+                    <option value="11">11飜（三倍満）</option>
+                    <option value="12">12飜（三倍満）</option>
+                    <option value="13">13飜以上 / 役満</option>
+                </select>
+            </div>
+        </section>
 
+        <section class="card">
+            <div class="sectionTitle">和了方法</div>
+            <div class="chipGroup">
+                <label class="chip"><input type="radio" name="hora" value="naki_ron" checked><span>副露ロン</span></label>
+                <label class="chip"><input type="radio" name="hora" value="tsumo"><span>ツモ</span></label>
+                <label class="chip"><input type="radio" name="hora" value="ron"><span>門前ロン</span></label>
+            </div>
+        </section>
 
+        <section class="card">
+            <div class="sectionHeaderRow">
+                <span class="sectionTitle">面子（刻子・槓子）</span>
+                <span id="mentsuCountBadge" class="badge">選択中: 0 / 4</span>
+            </div>
+            <table id="mentsuTable">
+                <thead>
+                    <tr>
+                        <th>種類</th>
+                        <th>中張牌 (2〜8)</th>
+                        <th>幺九牌 (1・9・字)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>明刻</td>
+                        <td>
+                            <select class="mentsu" id="chun_m3">
+                                <option value="0">0</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="mentsu" id="yao_m3">
+                                <option value="0">0</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>暗刻</td>
+                        <td>
+                            <select class="mentsu" id="chun_a3">
+                                <option value="0">0</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="mentsu" id="yao_a3">
+                                <option value="0">0</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>明槓</td>
+                        <td>
+                            <select class="mentsu" id="chun_m4">
+                                <option value="0">0</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="mentsu" id="yao_m4">
+                                <option value="0">0</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>暗槓</td>
+                        <td>
+                            <select class="mentsu" id="chun_a4">
+                                <option value="0">0</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="mentsu" id="yao_a4">
+                                <option value="0">0</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                            </select>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
 
+        <section class="card">
+            <div class="sectionTitle">雀頭（アタマ）</div>
+            <div class="chipGroup">
+                <label class="chip"><input type="radio" name="janto" value="---" checked><span>役なし</span></label>
+                <label class="chip"><input type="radio" name="janto" value="jifu"><span>自風牌</span></label>
+                <label class="chip"><input type="radio" name="janto" value="bafu"><span>場風牌</span></label>
+                <label class="chip"><input type="radio" name="janto" value="renfu"><span>連風牌</span></label>
+                <label class="chip"><input type="radio" name="janto" value="sangen"><span>三元牌</span></label>
+            </div>
+        </section>
 
+        <section class="card">
+            <div class="sectionTitle">待ち</div>
+            <div class="chipGroup">
+                <label class="chip"><input type="radio" name="machi" value="---" checked><span>両面・双碰</span></label>
+                <label class="chip"><input type="radio" name="machi" value="tanki"><span>単騎</span></label>
+                <label class="chip"><input type="radio" name="machi" value="kanchan"><span>嵌張</span></label>
+                <label class="chip"><input type="radio" name="machi" value="penchan"><span>辺張</span></label>
+            </div>
+        </section>
 
+        <section class="card">
+            <div class="sectionTitle">例外役</div>
+            <div class="chipGroup">
+                <label class="chip"><input type="radio" name="exception" value="---" checked><span>なし</span></label>
+                <label class="chip"><input type="radio" name="exception" value="pinfu"><span>平和</span></label>
+                <label class="chip"><input type="radio" name="exception" value="chitoi"><span>七対子</span></label>
+            </div>
+        </section>
+    </main>
 
-
-
-
-
-
-
-
-
-
-
-
-
-        <button id="resetButton">リセット</button>
-
-        <div id="inputWrap">
-            <section>
-                <label>自家
-                    <input type="radio" name="jicha" value="child">子</input>
-                    <input type="radio" name="jicha" value="parent">親</input>
-                </label>
-            </section>
-
-            <section>
-                <label>飜数
-                    <select id="han">
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                        <option value="4">4</option>
-                        <option value="5">5</option>
-                        <option value="6">6</option>
-                        <option value="7">7</option>
-                        <option value="8">8</option>
-                        <option value="9">9</option>
-                        <option value="10">10</option>
-                        <option value="11">11</option>
-                        <option value="12">12</option>
-                        <option value="13">13以上 / 役満</option>
-                    </select>
-                </label>
-            </section>
-
-            <section>
-                <label for="futei"">副底</label>
-                <div id="futei">20</div>
-            </section>
-
-            <section>
-                <label>和了
-                    <input type="radio" name="hora" value="---" checked>---</input>
-                    <input type="radio" name="hora" value="tsumo">ツモ</input>
-                    <input type="radio" name="hora" value="ron">門前ロン</input>
-                </label>
-            </section>
-
-            <section>
-                <label>面子
-                    <table id="mentsuTable">
-                        <tr>
-                            <th></th>
-                            <th>中張牌</th>
-                            <th>幺九牌</th>
-                        </tr>
-                        <tr>
-                            <td>明刻</td>
-                            <td>
-                                <select class="mentsu" id="chun_m3">
-                                    <option value="0">0</option>
-                                    <option value="1">1</option>
-                                    <option value="2">2</option>
-                                    <option value="3">3</option>
-                                    <option value="4">4</option>
-                                </select>
-                            </td>
-                            <td>
-                                <select class="mentsu" id="yao_m3">
-                                    <option value="0">0</option>
-                                    <option value="1">1</option>
-                                    <option value="2">2</option>
-                                    <option value="3">3</option>
-                                    <option value="4">4</option>
-                                </select>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>暗刻</td>
-                            <td>
-                                <select class="mentsu" id="chun_a3">
-                                    <option value="0">0</option>
-                                    <option value="1">1</option>
-                                    <option value="2">2</option>
-                                    <option value="3">3</option>
-                                    <option value="4">4</option><!--四暗刻-->
-                                </select>
-                            </td>
-                            <td>
-                                <select class="mentsu" id="yao_a3">
-                                    <option value="0">0</option>
-                                    <option value="1">1</option>
-                                    <option value="2">2</option>
-                                    <option value="3">3</option>
-                                    <option value="4">4</option><!--四暗刻-->
-                                </select>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>明槓</td>
-                            <td>
-                                <select class="mentsu" id="chun_m4">
-                                    <option value="0">0</option>
-                                    <option value="1">1</option>
-                                    <option value="2">2</option>
-                                    <option value="3">3</option>
-                                    <option value="4">4</option><!--四槓子-->
-                                </select>
-                            </td>
-                            <td>
-                                <select class="mentsu" id="yao_m4">
-                                    <option value="0">0</option>
-                                    <option value="1">1</option>
-                                    <option value="2">2</option>
-                                    <option value="3">3</option>
-                                    <option value="4">4</option><!--四槓子-->
-                                </select>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>暗槓</td>
-                            <td>
-                                <select class="mentsu" id="chun_a4">
-                                    <option value="0">0</option>
-                                    <option value="1">1</option>
-                                    <option value="2">2</option>
-                                    <option value="3">3</option>
-                                    <option value="4">4</option><!--四槓子+四暗刻単騎-->
-                                </select>
-                            </td>
-                            <td>
-                                <select class="mentsu" id="yao_a4">
-                                    <option value="0">0</option>
-                                    <option value="1">1</option>
-                                    <option value="2">2</option>
-                                    <option value="3">3</option>
-                                    <option value="4">4</option><!--四槓子+四暗刻単騎-->
-                                </select>
-                            </td>
-                        </tr>
-                    </table>
-                </label>
-            </section>
-
-            <section>
-                <label>雀頭
-                    <input type="radio" name="janto" value="---" checked>---</input>
-                    <input type="radio" name="janto" value="jifu">自風牌</input>
-                    <input type="radio" name="janto" value="bafu">場風牌</input>
-                    <input type="radio" name="janto" value="renfu">連風牌(自場風牌)</input>
-                    <input type="radio" name="janto" value="sangen">三元牌</input>
-                </label>
-
-            </section>
-
-            <section>
-                <label>待ち
-                    <input type="radio" name="machi" value="---" checked>---</input>
-                    <input type="radio" name="machi" value="tanki">単騎待ち</input>
-                    <input type="radio" name="machi" value="kanchan">嵌張待ち</input>
-                    <input type="radio" name="machi" value="penchan">辺張待ち</input>
-                </label>
-            </section>
-
-            <section>
-                <label>例外
-                    <input type="radio" name="exception" value="---" checked>---</input>
-                    <input type="radio" name="exception" value="pinfu">平和</input>
-                    <input type="radio" name="exception" value="chitoi">七対子</input>
-                </label>
-            </section>
+    <!-- 画面下部固定の結果バー -->
+    <footer id="resultWrap">
+        <div class="resultTop">
+            <span id="resultFu">20符 → 30符</span>
+            <span id="resultJudge"></span>
         </div>
-
-        <button id="resultButton">計算結果</button>
-
-        <div id="resultWrap">
-            <div id="resultFu">0符 → 0符</div>
-            <div id="resultScore0"></div>
-            <div id="resultScore1"></div>
-            <div id="resultScoreT">計: 0点</div>
-            <div id="resultJudge"></div>
+        <div class="resultBottom">
+            <div id="resultScoreT">1,000点</div>
+            <div class="resultSubScores">
+                <span id="resultScore0"></span>
+                <span id="resultScore1"></span>
+            </div>
         </div>
+    </footer>
 
+    <script src="descList.js"></script>
+    <script src="scoreList.js"></script>
+    <script src="yakuList.js"></script>
+    <script src="main.js"></script>
+    <script src="domCSS.js"></script>
+</body>
 
-
-
-        <script src="descList.js"></script>
-        <script src="scoreList.js"></script>
-        <script src="yakuList.js"></script>
-
-        <!-- メインシステム -->
-        <script src="main.js"></script>
-
-        <!-- DOM操作による特殊なcss設定 -->
-        <script src="domCSS.js"></script>
-    </body>
 </html>
