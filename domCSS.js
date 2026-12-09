@@ -1,154 +1,142 @@
+// 面子テーブルのハイライト制御
 const tableCells = document.getElementById("mentsuTable").querySelectorAll("select");
 
 tableCells.forEach(select => {
     select.addEventListener("change", () => {
         if (select.value !== "0") {
-            select.parentElement.style.backgroundColor = "rgb(85, 139, 255)";
+            select.parentElement.classList.add("activeCell");
         } else {
-            select.parentElement.style.backgroundColor = "";
+            select.parentElement.classList.remove("activeCell");
         }
     });
 });
 
-// 用語のポップアップと点数表を出す
-/**
- * タブについて
- * ・用語
- * ・点数表(ロン)
- * ・点数表(ツモ)
- */
-
-// ダブ1「用語解説」のボタン設定
-const descButtons = document.querySelectorAll(".descButton");
-
-descButtons.forEach(button => {
-    button.addEventListener("click", () => {
-        
-        const content = document.getElementById(button.dataset.tab);
-
-        if(content){
-            if(button.classList.contains("inactive")){
-                button.classList.remove("inactive");
-                content.classList.remove("inactive");
-
-            }else{
-                button.classList.add("inactive");
-                content.classList.add("inactive");
-            }
-        }
-    });
-});
-
-
+// ポップアップ開閉
 const popup = document.getElementById("popup");
 
 document.getElementById("imageButton").addEventListener("click", () => {
     popup.style.display = "flex";
     document.body.style.overflow = "hidden";
 });
+
 document.getElementById("closeButton").addEventListener("click", () => {
     popup.style.display = "none";
     document.body.style.overflow = "";
 });
 
+popup.addEventListener("click", (e) => {
+    if (e.target === popup) {
+        popup.style.display = "none";
+        document.body.style.overflow = "";
+    }
+});
 
+// リセットボタン
 const resetButton = document.getElementById("resetButton");
 
-
 resetButton.addEventListener("click", () => {
-    // ラジオボタンを初期状態に戻す
     document.querySelectorAll('input[type="radio"]').forEach(input => {
         input.checked = input.defaultChecked;
     });
 
-    // セレクトボックスを初期状態に戻す
     document.querySelectorAll("select").forEach(select => {
         select.selectedIndex = 0;
     });
 
-    // 計算結果を初期状態に戻す
-    document.getElementById("resultFu").textContent = "0符 → 0符";
-    document.getElementById("resultScore0").textContent = "";
-    document.getElementById("resultScore1").textContent = "";
-    document.getElementById("resultJudge").textContent = "";
-    document.getElementById("resultScoreT").textContent = "";
-
-    // 面子テーブルの色を初期状態に戻す
     document.querySelectorAll("#mentsuTable td").forEach(td => {
-        td.style.backgroundColor = "";
+        td.classList.remove("activeCell");
     });
+
+    if (typeof updateMentsuLimits === "function") updateMentsuLimits();
+    if (typeof calculateScore === "function") calculateScore();
 });
 
+// アコーディオン＆タブ構築（動的生成された要素にも再利用可能）
+function setupDynamicUI(scopeRoot = document, defaultTabIndex = 0) {
+    const containers = scopeRoot.querySelectorAll('[data-element="list"]');
 
-/**
- * container
- * ・button(container内で一つのみ)
- * ・item
- * ・container
- * ↓
- * container
- * ・button(container内で一つのみ)
- * ・subContainer
- *   ・item
- *   ・container
- */
+    containers.forEach(container => {
+        if (container.dataset.initialized === "true") return;
+        container.dataset.initialized = "true";
 
-const containers = document.querySelectorAll('[data-element="list"]');
+        if (!container.classList.contains("active")) container.classList.add("active");
 
-containers.forEach(container => {
-    if(!container.classList.contains("active")) container.classList.add("active");
+        const button = container.querySelector(':scope > [data-element="button"]');
+        if (!button) return;
+        if (!button.classList.contains("active")) button.classList.add("active");
 
-    const button = container.querySelector(':scope > [data-element="button"]');
-    if(!button.classList.contains("active")) button.classList.add("active");
+        const items = container.querySelectorAll(':scope > [data-element="item"], :scope > [data-element="list"]');
 
-    const items = container.querySelectorAll(':scope > [data-element="item"], :scope > [data-element="list"]');
-
-    const subContainer = document.createElement("div");
+        const subContainer = document.createElement("div");
         subContainer.className = "subContainer active";
         items.forEach(item => subContainer.appendChild(item));
-    container.appendChild(subContainer);
+        container.appendChild(subContainer);
 
-    button.addEventListener("click", () => {
-        button.classList.toggle("active");
-        subContainer.classList.toggle("active");
+        button.addEventListener("click", () => {
+            button.classList.toggle("active");
+            subContainer.classList.toggle("active");
+        });
     });
-});
 
-const pageses = document.querySelectorAll('[data-element="pages"]');
+    const pageses = scopeRoot.querySelectorAll('[data-element="pages"]');
 
-pageses.forEach(pages => {
-    const tabs = pages.querySelectorAll(':scope > [data-element="tab"]');
-    const contents = pages.querySelectorAll(':scope > [data-element="content"]');
+    pageses.forEach(pages => {
+        if (pages.dataset.initialized === "true") return;
+        pages.dataset.initialized = "true";
 
-    const tabsContainer = document.createElement("div");
+        const tabs = pages.querySelectorAll(':scope > [data-element="tab"]');
+        const contents = pages.querySelectorAll(':scope > [data-element="content"]');
+
+        const tabsContainer = document.createElement("div");
         tabsContainer.className = "tabsContainer";
-    const contentsContainer = document.createElement("div");
+        const contentsContainer = document.createElement("div");
         contentsContainer.className = "contentsContainer";
 
-    tabs.forEach(tab => tabsContainer.appendChild(tab));
-    contents.forEach(content => contentsContainer.appendChild(content));
+        tabs.forEach(tab => tabsContainer.appendChild(tab));
+        contents.forEach(content => contentsContainer.appendChild(content));
 
-    pages.appendChild(tabsContainer);
-    pages.appendChild(contentsContainer);
+        pages.appendChild(tabsContainer);
+        pages.appendChild(contentsContainer);
 
-    if(tabs.length != contents.length){
-        console.log("The number of tabs and contents does not match.")
-    }
-    if(tabs.length > 0 && contents.length > 0){
-        tabs[0].classList.add("active");
-        contents[0].classList.add("active");
-    }
-    
-    for(let i=0; i<Math.min(tabs.length, contents.length); i++){
-        const tab = tabs[i];
-        const content = contents[i];
+        if (tabs.length > 0 && contents.length > 0) {
+            const targetIdx = Math.min(defaultTabIndex, tabs.length - 1);
+            tabs[targetIdx].classList.add("active");
+            contents[targetIdx].classList.add("active");
+        }
 
-        tab.addEventListener("click", () => {
-            tabs.forEach(tab => tab.classList.remove("active"));
-            contents.forEach(content => content.classList.remove("active"));
+        for (let i = 0; i < Math.min(tabs.length, contents.length); i++) {
+            const tab = tabs[i];
+            const content = contents[i];
 
-            tab.classList.add("active");
-            content.classList.add("active");
-        });
-    }
-});
+            tab.addEventListener("click", () => {
+                tabs.forEach(t => t.classList.remove("active"));
+                contents.forEach(c => c.classList.remove("active"));
+
+                tab.classList.add("active");
+                content.classList.add("active");
+            });
+        }
+    });
+}
+
+// 初期ページ全体のUI構築
+setupDynamicUI(document, 0);
+
+// 役一覧のキーワード検索機能
+function applyYakuSearchFilter() {
+    const searchInput = document.getElementById("yakuSearchInput");
+    if (!searchInput) return;
+
+    const query = searchInput.value.trim().toLowerCase();
+    const yakuCards = document.querySelectorAll(".yakuItemCard");
+
+    yakuCards.forEach(card => {
+        const text = card.textContent.toLowerCase();
+        card.style.display = text.includes(query) ? "" : "none";
+    });
+}
+
+const searchInput = document.getElementById("yakuSearchInput");
+if (searchInput) {
+    searchInput.addEventListener("input", applyYakuSearchFilter);
+}
