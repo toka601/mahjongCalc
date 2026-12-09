@@ -693,7 +693,7 @@ select {
     flex-shrink: 0;
 }
 
-/* リーチ・ツモ / リーチ・ロンの2段組（元画像の右揃え2行を再現） */
+/* 2段組（リーチ・ツモ / リーチ・ロンなど） */
 .haiText.twoLine {
     flex-direction: column;
     justify-content: flex-end;
@@ -701,6 +701,16 @@ select {
     font-size: 11px;
     line-height: 1.2;
     padding-bottom: 2px;
+}
+
+/* 3段組（ダブルリーチ・ハイテイ・ツモなど） */
+.haiText.threeLine {
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    font-size: 9.5px;
+    line-height: 1.12;
+    padding-bottom: 1px;
 }
 
 /* ドラ・裏ドラ表示のラベル */
