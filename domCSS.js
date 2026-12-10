@@ -31,15 +31,15 @@ popup.addEventListener("click", (e) => {
     }
 });
 
-// リセットボタン
+// リセットボタン（メイン計算入力のみ初期化）
 const resetButton = document.getElementById("resetButton");
 
 resetButton.addEventListener("click", () => {
-    document.querySelectorAll('input[type="radio"]').forEach(input => {
+    document.querySelectorAll('#inputWrap input[type="radio"]').forEach(input => {
         input.checked = input.defaultChecked;
     });
 
-    document.querySelectorAll("select").forEach(select => {
+    document.querySelectorAll("#inputWrap select").forEach(select => {
         select.selectedIndex = 0;
     });
 
