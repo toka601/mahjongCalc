@@ -77,17 +77,17 @@ const scoreList = [
     ],
     // 6飜,7飜
     [
-        [30,60,120,60,180,"跳貫"],
-        [30,60,120,60,180,"跳貫"],
-        [30,60,120,60,180,"跳貫"],
-        [30,60,120,60,180,"跳貫"],
-        [30,60,120,60,180,"跳貫"],//50符
-        [30,60,120,60,180,"跳貫"],
-        [30,60,120,60,180,"跳貫"],
-        [30,60,120,60,180,"跳貫"],
-        [30,60,120,60,180,"跳貫"],
-        [30,60,120,60,180,"跳貫"],//100符
-        [30,60,120,60,180,"跳貫"]
+        [30,60,120,60,180,"跳満"],
+        [30,60,120,60,180,"跳満"],
+        [30,60,120,60,180,"跳満"],
+        [30,60,120,60,180,"跳満"],
+        [30,60,120,60,180,"跳満"],//50符
+        [30,60,120,60,180,"跳満"],
+        [30,60,120,60,180,"跳満"],
+        [30,60,120,60,180,"跳満"],
+        [30,60,120,60,180,"跳満"],
+        [30,60,120,60,180,"跳満"],//100符
+        [30,60,120,60,180,"跳満"]
     ],
     // 8飜,9飜,10飜
     [
@@ -131,7 +131,7 @@ const scoreList = [
         [80,160,320,160,480,"役満"],//100符
         [80,160,320,160,480,"役満"]
     ]
-]
+];
 
 function getScore(person, han, fu, hora) {
     let hanIndex = -1;
@@ -173,79 +173,84 @@ function getScore(person, han, fu, hora) {
     return scoreList[hanIndex][fuIndex];
 }
 
-
-// ヘルプで表示するリストの作成
-function appendScoreTable(list, index){
+// ヘルプで表示するリストの作成（左：1〜4飜、右：5飜以上）
+function appendScoreTable(list, index) {
+    // 左側：1〜4飜の通常点数表
     const container = document.createElement("div");
-        container.className = "normalScoreList";
-        const table = document.createElement("div");
-            table.classList.add("scoreTable");
-            const tableHeadLabels = document.createElement("div");
-                tableHeadLabels.className = "tableRow";
-                for(let i=0; i<=4; i++){
-                    const th = document.createElement("div");
-                        th.classList.add("scoreListCell");
-                    if(i != 0) th.textContent = i + "飜";
-                    else th.textContent = "符\\";
-                    tableHeadLabels.append(th);
-                }
-            table.append(tableHeadLabels);
-            
-            for(let fu=1; fu<=11; fu++){
-                const tr = document.createElement("div");
-                    tr.className = "tableRow";
-                for(let han=0; han<=4; han++){
-                    if(han==0){
-                        const th = document.createElement("div");
-                            th.classList.add("scoreListCell");
-                            th.classList.add("scoreListSideHeader");
-                        if(fu==1) th.textContent = "20";
-                        else if(fu==2) th.textContent = "25";
-                        else th.textContent = fu * 10;
+    container.className = "normalScoreList";
 
-                        tr.append(th);
-                    }else{
-                        const td = document.createElement("div");
-                            td.classList.add("scoreListCell");
-                            td.textContent = scoreList[han-1][fu-1][index] * 100;
-                        // 満貫以上
-                        if(scoreList[han-1][fu-1][5] != "") td.style.color = "rgba(225, 100, 0, 1)";
+    const table = document.createElement("div");
+    table.classList.add("scoreTable");
 
-                        tr.append(td);
-                    }
+    const tableHeadLabels = document.createElement("div");
+    tableHeadLabels.className = "tableRow tableHeaderRow";
+    for (let i = 0; i <= 4; i++) {
+        const th = document.createElement("div");
+        th.classList.add("scoreListCell", "scoreListTopHeader");
+        th.textContent = i !== 0 ? `${i}飜` : "符\\飜";
+        tableHeadLabels.append(th);
+    }
+    table.append(tableHeadLabels);
+
+    for (let fu = 1; fu <= 11; fu++) {
+        const tr = document.createElement("div");
+        tr.className = "tableRow";
+        for (let han = 0; han <= 4; han++) {
+            if (han === 0) {
+                const th = document.createElement("div");
+                th.classList.add("scoreListCell", "scoreListSideHeader");
+                if (fu === 1) th.textContent = "20符";
+                else if (fu === 2) th.textContent = "25符";
+                else th.textContent = `${fu * 10}符`;
+                tr.append(th);
+            } else {
+                const td = document.createElement("div");
+                td.classList.add("scoreListCell");
+                const rawScore = scoreList[han - 1][fu - 1][index] * 100;
+                if (rawScore === 0) {
+                    td.textContent = "-";
+                    td.classList.add("emptyScoreCell");
+                } else {
+                    td.textContent = rawScore.toLocaleString("ja-JP");
                 }
-                table.append(tr);
+                // 満貫以上
+                if (scoreList[han - 1][fu - 1][5] !== "") {
+                    td.classList.add("manganCell");
+                }
+                tr.append(td);
             }
-        container.append(table);
+        }
+        table.append(tr);
+    }
+    container.append(table);
     list.append(container);
 
-
+    // 右側：5飜以上の点数表
     const rankedScoreList = document.createElement("div");
     rankedScoreList.className = "rankedScoreList";
-    
-    // 4~8
-    for(let i=4; i<=8; i++){
+
+    const rankedLabels = ["5飜", "6・7飜", "8〜10飜", "11・12飜", "13飜以上"];
+
+    for (let i = 4; i <= 8; i++) {
         const cell = document.createElement("div");
-            cell.className = "rankedScoreCell";
-            const hanCell = document.createElement("div");
-            hanCell.className = "hanCell";
-            cell.append(hanCell);
-            const rankCell = document.createElement("div");
-                rankCell.className = "rankCell";
-                rankCell.textContent = scoreList[i][0][5];
-            cell.append(rankCell);
-            const scoreCell = document.createElement("div");
-                scoreCell.className = "scoreCell";
-                scoreCell.textContent = scoreList[i][0][index] * 100;
-                scoreCell.style.color = "rgba(225, 100, 0, 1)";
-            cell.append(scoreCell);
+        cell.className = "rankedScoreCell";
+
+        const hanCell = document.createElement("div");
+        hanCell.className = "hanCell";
+        hanCell.textContent = rankedLabels[i - 4];
+
+        const rankCell = document.createElement("div");
+        rankCell.className = "rankCell";
+        rankCell.textContent = scoreList[i][0][5];
+
+        const scoreCell = document.createElement("div");
+        scoreCell.className = "scoreCell";
+        const val = scoreList[i][0][index] * 100;
+        scoreCell.textContent = val.toLocaleString("ja-JP");
+
+        cell.append(hanCell, rankCell, scoreCell);
         rankedScoreList.append(cell);
     }
-    rankedScoreList.children[0].children[0].textContent = "5飜";
-    rankedScoreList.children[1].children[0].textContent = "6,7飜";
-    rankedScoreList.children[2].children[0].textContent = "8,9,10飜";
-    rankedScoreList.children[3].children[0].textContent = "11,12飜";
-    rankedScoreList.children[4].children[0].textContent = "13飜以上";
 
     list.append(rankedScoreList);
 }
