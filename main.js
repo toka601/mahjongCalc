@@ -58,7 +58,7 @@ function getCurrentTimeStr() {
 
     if (!trigger) return;
 
-    const HOLD_DURATION = 5000; // 5秒
+    const HOLD_DURATION = 3000; // 3秒
     let holdTimer = null;
     let rafId = null;
     let startTime = 0;
