@@ -85,24 +85,32 @@ function calculateScore() {
 
     document.getElementById("resultFu").textContent = `${point}符 → ${resultPoint}符（${han}飜）`;
 
+    const resultScoreT = document.getElementById("resultScoreT");
+
     if (hora === "tsumo") {
         if (jicha === "parent") {
             const childPay = score[3] * 100;
+            const total4 = childPay * 3; // 四人麻雀
+            const total3 = childPay * 2; // 三人麻雀（ツモ損）
+
             document.getElementById("resultScore0").textContent = `子: ${formatNumber(childPay)}点オール`;
             document.getElementById("resultScore1").textContent = "";
-            document.getElementById("resultScoreT").textContent = `${formatNumber(childPay * 3)}点`;
+            resultScoreT.innerHTML = `<span class="playerBadge p4">④</span>${formatNumber(total4)}点 <span class="scoreSlash">/</span> <span class="playerBadge p3">③</span>${formatNumber(total3)}点`;
         } else {
             const childPay = score[0] * 100;
             const parentPay = score[1] * 100;
+            const total4 = childPay * 2 + parentPay; // 四人麻雀
+            const total3 = childPay + parentPay;     // 三人麻雀（ツモ損）
+
             document.getElementById("resultScore0").textContent = `子: ${formatNumber(childPay)}点`;
             document.getElementById("resultScore1").textContent = `親: ${formatNumber(parentPay)}点`;
-            document.getElementById("resultScoreT").textContent = `${formatNumber(childPay * 2 + parentPay)}点`;
+            resultScoreT.innerHTML = `<span class="playerBadge p4">④</span>${formatNumber(total4)}点 <span class="scoreSlash">/</span> <span class="playerBadge p3">③</span>${formatNumber(total3)}点`;
         }
     } else {
         const totalScore = (jicha === "parent" ? score[4] : score[2]) * 100;
         document.getElementById("resultScore0").textContent = "";
         document.getElementById("resultScore1").textContent = "";
-        document.getElementById("resultScoreT").textContent = `${formatNumber(totalScore)}点`;
+        resultScoreT.textContent = `${formatNumber(totalScore)}点`;
     }
 
     document.getElementById("resultJudge").textContent = score[5];
