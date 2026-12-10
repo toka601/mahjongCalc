@@ -1,3 +1,28 @@
+/* ========================================
+   テーマカラー変数（通常：緑 / 青天井モード：青）
+   ======================================== */
+:root {
+    --theme-dark: #1b5e20;
+    --theme-main: #2e7d32;
+    --theme-light: #e8f5e9;
+    --theme-border: #c8e6c9;
+    --theme-shadow: rgba(46, 125, 50, 0.25);
+    --theme-result-bg: #1c2822;
+    --theme-nav-bg: #e8f5e9;
+    --theme-nav-border: #c8e6c9;
+}
+
+body.aotenjo-mode {
+    --theme-dark: #0d47a1;
+    --theme-main: #1565c0;
+    --theme-light: #e3f2fd;
+    --theme-border: #bbdefb;
+    --theme-shadow: rgba(21, 101, 192, 0.28);
+    --theme-result-bg: #102033;
+    --theme-nav-bg: #dbeafe;
+    --theme-nav-border: #bfdbfe;
+}
+
 * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
@@ -10,6 +35,38 @@ body {
     background-color: #f3f5f4;
     color: #222;
     font-size: 15px;
+    transition: background-color 0.25s ease;
+}
+
+body.aotenjo-mode {
+    background-color: #eff4fa;
+}
+
+/*======================================== 暗転演出オーバーレイ ========================================*/
+.modeTransitionOverlay {
+    position: fixed;
+    inset: 0;
+    background-color: #000;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.42s ease-in-out;
+}
+
+.modeTransitionOverlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modeTransitionText {
+    color: #64b5f6;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-shadow: 0 0 14px rgba(100, 181, 246, 0.8);
 }
 
 /*======================================== ヘッダー ========================================*/
@@ -21,15 +78,35 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 10px 14px;
-    background-color: #1b5e20;
+    background-color: var(--theme-dark);
     color: #fff;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    transition: background-color 0.25s ease;
+}
+
+.headerLeft {
+    position: relative;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
+    padding: 2px 0;
 }
 
 #header h1 {
     margin: 0;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 700;
+}
+
+.holdProgressBar {
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+    height: 3px;
+    width: 0%;
+    opacity: 0;
+    background-color: #64b5f6;
+    border-radius: 2px;
 }
 
 .headerRight {
@@ -60,7 +137,7 @@ body {
     padding: 6px 10px;
     font-size: 13px;
     font-weight: 600;
-    color: #1b5e20;
+    color: var(--theme-dark);
     background-color: #fff;
     border: none;
     border-radius: 6px;
@@ -70,6 +147,58 @@ body {
 .imageButton img {
     width: 16px;
     height: 16px;
+}
+
+/*======================================== ページ切替ナビゲーション ========================================*/
+.modeNav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background-color: var(--theme-nav-bg);
+    border-bottom: 1px solid var(--theme-nav-border);
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.navPill {
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--theme-dark);
+    background-color: #fff;
+    border: 1.5px solid var(--theme-main);
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.navPill.active {
+    background-color: var(--theme-main);
+    color: #fff;
+}
+
+.swipeHint {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--theme-dark);
+}
+
+/*======================================== スライドビューポート ========================================*/
+.pageSliderViewport {
+    width: 100%;
+    overflow-x: hidden;
+}
+
+.pageSliderTrack {
+    display: flex;
+    width: 200%;
+    transition: transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+    align-items: flex-start;
+}
+
+.sliderPage {
+    width: 50%;
+    flex-shrink: 0;
 }
 
 /*======================================== 入力カード ========================================*/
@@ -82,7 +211,6 @@ body {
     gap: 10px;
 }
 
-/* PC画面（768px以上）では見やすく2カラムに整理 */
 @media (min-width: 768px) {
     #inputWrap {
         max-width: 920px;
@@ -92,7 +220,6 @@ body {
         gap: 14px;
         margin-top: 16px;
     }
-    /* 面子テーブルは横幅を広く使うため2カラム分占有 */
     #inputWrap .card:nth-child(4) {
         grid-column: 1 / -1;
     }
@@ -128,8 +255,8 @@ body {
     font-weight: 600;
     padding: 2px 8px;
     border-radius: 12px;
-    background: #e8f5e9;
-    color: #2e7d32;
+    background: var(--theme-light);
+    color: var(--theme-main);
 }
 
 /* チップ型ラジオボタン */
@@ -166,10 +293,10 @@ body {
 }
 
 .chip input[type="radio"]:checked + span {
-    background-color: #2e7d32;
+    background-color: var(--theme-main);
     color: #fff;
-    border-color: #2e7d32;
-    box-shadow: 0 2px 4px rgba(46, 125, 50, 0.25);
+    border-color: var(--theme-main);
+    box-shadow: 0 2px 4px var(--theme-shadow);
 }
 
 /* セレクトボックス */
@@ -213,13 +340,334 @@ select {
 }
 
 #mentsuTable td.activeCell {
-    background-color: #e8f5e9;
+    background-color: var(--theme-light);
 }
 
 #mentsuTable td.activeCell select {
-    border-color: #2e7d32;
+    border-color: var(--theme-main);
     background-color: #fff;
-    color: #1b5e20;
+    color: var(--theme-dark);
+}
+
+/*======================================== 点数管理画面 ========================================*/
+.manageWrap {
+    max-width: 720px;
+    margin: 10px auto;
+    padding: 0 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.transferControls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.transferField {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.transferField label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #555;
+}
+
+.transferPreviewText {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--theme-dark);
+    background-color: var(--theme-light);
+    padding: 8px 10px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    line-height: 1.45;
+}
+
+.transferPreviewText.isWarning {
+    color: #b71c1c;
+    background-color: #ffebee;
+    border: 1px solid #ef9a9a;
+}
+
+.primaryActionBtn {
+    width: 100%;
+    height: 44px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    background-color: var(--theme-main);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 2px 5px var(--theme-shadow);
+}
+
+.primaryActionBtn:active {
+    background-color: var(--theme-dark);
+}
+
+.manageSubActions {
+    display: flex;
+    gap: 6px;
+}
+
+.miniOutlineBtn {
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--theme-dark);
+    background-color: #fff;
+    border: 1.5px solid var(--theme-main);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.playerListContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.playerRowCard {
+    border: 1.5px solid #d5e0d8;
+    border-radius: 8px;
+    padding: 10px;
+    background-color: #fbfcfb;
+}
+
+body.aotenjo-mode .playerRowCard {
+    border-color: #d5e0ec;
+    background-color: #fafcff;
+}
+
+.playerRowCard.isDealer {
+    border-color: var(--theme-main);
+    background-color: var(--theme-light);
+}
+
+.playerRowHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.playerIdentity {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+}
+
+.windBadge {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 800;
+    background-color: #e2e8f0;
+    color: #334155;
+    flex-shrink: 0;
+}
+
+.windBadge.dealer {
+    background-color: #d32f2f;
+    color: #fff;
+}
+
+.playerNameInput {
+    width: 130px;
+    max-width: 50%;
+    height: 30px;
+    padding: 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1e293b;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+.chichaTag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background-color: var(--theme-light);
+    color: var(--theme-dark);
+    border: 1px solid var(--theme-border);
+}
+
+.removePlayer4Btn {
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1;
+    color: #c62828;
+    background-color: #ffebee;
+    border: 1.5px solid #ef9a9a;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.playerScoreControls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.scoreAdjBtn {
+    padding: 0 6px;
+    height: 36px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--theme-dark);
+    background-color: #fff;
+    border: 1px solid #b8c7be;
+    border-radius: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+body.aotenjo-mode .scoreAdjBtn {
+    border-color: #b0c4de;
+}
+
+.scoreAdjBtn:active {
+    background-color: var(--theme-light);
+}
+
+.playerScoreInput {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0 6px;
+    font-size: 16px;
+    font-weight: 800;
+    text-align: right;
+    color: #0f172a;
+    background-color: #fff;
+    border: 1.5px solid #94a3b8;
+    border-radius: 6px;
+}
+
+.addPlayer4Wrap {
+    margin-top: 10px;
+}
+
+.addPlayer4Btn {
+    width: 100%;
+    height: 38px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--theme-dark);
+    background-color: var(--theme-light);
+    border: 1.5px dashed var(--theme-main);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/*======================================== 点数移動履歴 ========================================*/
+.transferHistoryContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.emptyHistoryMsg {
+    text-align: center;
+    font-size: 13px;
+    color: #777;
+    padding: 12px 4px;
+}
+
+.historyItemCard {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1.5px solid #dce3df;
+    border-radius: 8px;
+    background-color: #fafafa;
+    transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.historyItemCard.voided {
+    background-color: #f1f1f1;
+    border-color: #d6d6d6;
+    opacity: 0.72;
+}
+
+.historyInfo {
+    flex: 1;
+    min-width: 0;
+}
+
+.historyMeta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #666;
+    margin-bottom: 3px;
+}
+
+.voidBadge {
+    display: inline-block;
+    padding: 1px 6px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    background-color: #757575;
+    border-radius: 4px;
+}
+
+.historySummary {
+    font-size: 13px;
+    font-weight: 700;
+    color: #222;
+    line-height: 1.35;
+}
+
+.historyItemCard.voided .historySummary {
+    text-decoration: line-through;
+    color: #666;
+}
+
+.historyDeltas {
+    font-size: 11px;
+    color: #555;
+    margin-top: 2px;
+    line-height: 1.35;
+}
+
+.historyToggleBtn {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1.5px solid #e57373;
+    background-color: #ffebee;
+    color: #c62828;
+}
+
+.historyToggleBtn.isVoided {
+    border-color: var(--theme-main);
+    background-color: var(--theme-light);
+    color: var(--theme-dark);
 }
 
 /*======================================== 下部固定リザルト ========================================*/
@@ -229,10 +677,11 @@ select {
     left: 0;
     right: 0;
     z-index: 200;
-    background-color: #1c2822;
+    background-color: var(--theme-result-bg);
     color: #fff;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
     box-shadow: 0 -3px 10px rgba(0, 0, 0, 0.25);
+    transition: background-color 0.25s ease;
 }
 
 .resultTop,
@@ -250,6 +699,10 @@ select {
     margin-bottom: 4px;
 }
 
+body.aotenjo-mode .resultTop {
+    color: #bbdefb;
+}
+
 #resultJudge {
     font-weight: 700;
     font-size: 14px;
@@ -265,7 +718,7 @@ select {
 }
 
 #resultScoreT {
-    font-size: 21px;
+    font-size: 20px;
     font-weight: 800;
     color: #fff;
     letter-spacing: 0.3px;
@@ -277,7 +730,7 @@ select {
 
 @media (min-width: 480px) {
     #resultScoreT {
-        font-size: 24px;
+        font-size: 23px;
     }
 }
 
@@ -309,6 +762,10 @@ select {
     color: #a5d6a7;
 }
 
+body.aotenjo-mode .resultSubScores {
+    color: #90caf9;
+}
+
 /*======================================== ポップアップ関連 ========================================*/
 .popupOverlay {
     display: none;
@@ -337,7 +794,7 @@ select {
     justify-content: space-between;
     align-items: center;
     padding: 10px 16px;
-    background: #1b5e20;
+    background: var(--theme-dark);
     color: #fff;
 }
 
@@ -356,7 +813,6 @@ select {
     cursor: pointer;
 }
 
-/* 検索バー */
 .searchBoxWrap {
     padding: 4px 4px 8px 4px;
 }
@@ -407,8 +863,8 @@ select {
 
 [data-element="tab"].active {
     background: #fff;
-    color: #1b5e20;
-    border-bottom: 3px solid #2e7d32;
+    color: var(--theme-dark);
+    border-bottom: 3px solid var(--theme-main);
 }
 
 .contentsContainer {
@@ -439,8 +895,8 @@ select {
     padding: 10px 12px;
     font-weight: 700;
     font-size: 13px;
-    background-color: #e8f5e9;
-    color: #1b5e20;
+    background-color: var(--theme-light);
+    color: var(--theme-dark);
     border-radius: 6px;
     cursor: pointer;
     display: flex;
@@ -454,7 +910,7 @@ select {
 }
 
 [data-element="button"].active {
-    background-color: #2e7d32;
+    background-color: var(--theme-main);
     color: #fff;
     border-radius: 6px 6px 0 0;
 }
@@ -471,7 +927,7 @@ select {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    border: 1px solid #c8e6c9;
+    border: 1px solid var(--theme-border);
     border-top: none;
     border-radius: 0 0 6px 6px;
     padding: 8px;
@@ -491,7 +947,6 @@ select {
     display: none;
 }
 
-/* [data-element="content"].active の column 指定を上書きして確実に左右横並びにする */
 .scoreList.active {
     display: flex;
     flex-direction: row;
@@ -500,7 +955,6 @@ select {
     height: auto;
 }
 
-/* 左側：大きく1〜4飜の点数表 */
 .normalScoreList {
     flex: 7.2;
     min-width: 0;
@@ -543,14 +997,14 @@ select {
 }
 
 .scoreListTopHeader {
-    background-color: #1b5e20;
+    background-color: var(--theme-dark);
     color: #fff;
     font-weight: 700;
 }
 
 .scoreListSideHeader {
-    background-color: #eef3ef;
-    color: #1b5e20;
+    background-color: var(--theme-light);
+    color: var(--theme-dark);
     font-weight: 700;
 }
 
@@ -572,7 +1026,6 @@ select {
     }
 }
 
-/* 右側：5飜以上の点数表 */
 .rankedScoreList {
     flex: 2.8;
     min-width: 78px;
@@ -595,7 +1048,7 @@ select {
 }
 
 .hanCell {
-    background: #eef3ef;
+    background: var(--theme-light);
     color: #333;
     padding: 3px 2px;
     text-align: center;
@@ -607,7 +1060,7 @@ select {
     padding: 3px 2px 1px 2px;
     text-align: center;
     font-weight: 800;
-    color: #1b5e20;
+    color: var(--theme-dark);
 }
 
 .scoreCell {
@@ -648,16 +1101,15 @@ select {
 }
 
 .tagChipBtn.active {
-    background-color: #1b5e20;
+    background-color: var(--theme-dark);
     color: #fff;
-    border-color: #1b5e20;
+    border-color: var(--theme-dark);
 }
 
 .tagChipBtn.active::before {
     content: "✓ ";
 }
 
-/* 赤血の戦：専用モード（赤状態） */
 .tagChipBtn.redMode {
     background-color: #c62828;
     color: #fff;
@@ -698,8 +1150,8 @@ select {
 }
 
 .tag-normal {
-    background-color: #e8f5e9;
-    color: #2e7d32;
+    background-color: var(--theme-light);
+    color: var(--theme-main);
 }
 
 .tag-local {
@@ -712,7 +1164,6 @@ select {
     color: #c62828;
 }
 
-/* 牌画（30x40 / 横向き40x40）表示エリア */
 .haiExampleBox {
     margin-top: 8px;
     padding: 8px 10px;
@@ -720,6 +1171,10 @@ select {
     border-radius: 6px;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+}
+
+body.aotenjo-mode .haiExampleBox {
+    background-color: #1e3a5f;
 }
 
 .haiExampleLabel {
@@ -811,7 +1266,151 @@ select {
 }
 
 .creditNote a {
-    color: #1b5e20;
+    color: var(--theme-dark);
     font-weight: 700;
     text-decoration: underline;
+}
+
+/*======================================== 独自確認・警告モーダル ========================================*/
+.customDialogOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.58);
+    backdrop-filter: blur(2px);
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    z-index: 2500;
+}
+
+.customDialogOverlay.active {
+    display: flex;
+    animation: dialogFadeIn 0.16s ease-out;
+}
+
+@keyframes dialogFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.customDialogBox {
+    width: 100%;
+    max-width: 400px;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    animation: dialogScaleIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes dialogScaleIn {
+    from { transform: scale(0.94); opacity: 0.6; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.customDialogHeader {
+    padding: 12px 16px;
+    background-color: var(--theme-dark);
+    color: #fff;
+}
+
+.customDialogHeader.isWarning {
+    background-color: #c62828;
+}
+
+.customDialogHeader h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.customDialogBody {
+    padding: 16px;
+}
+
+.customDialogMessage {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.55;
+    color: #222;
+    white-space: pre-line;
+}
+
+.customDialogDetail {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background-color: var(--theme-light);
+    border: 1px solid var(--theme-border);
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #1e293b;
+}
+
+.customDialogDetail:empty {
+    display: none;
+}
+
+.detailRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 0;
+}
+
+.detailDeltaPlus {
+    font-weight: 800;
+    color: #1b5e20;
+}
+
+body.aotenjo-mode .detailDeltaPlus {
+    color: #0d47a1;
+}
+
+.detailDeltaMinus {
+    font-weight: 800;
+    color: #c62828;
+}
+
+.customDialogFooter {
+    display: flex;
+    gap: 10px;
+    padding: 0 16px 16px 16px;
+}
+
+.dialogBtn {
+    flex: 1;
+    height: 42px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    border: none;
+}
+
+.dialogBtn.cancel {
+    background-color: #eef1f0;
+    color: #444;
+    border: 1px solid #cfd6d3;
+}
+
+.dialogBtn.cancel:active {
+    background-color: #dfe4e2;
+}
+
+.dialogBtn.confirm {
+    background-color: var(--theme-main);
+    color: #fff;
+    box-shadow: 0 2px 5px var(--theme-shadow);
+}
+
+.dialogBtn.confirm:active {
+    background-color: var(--theme-dark);
+}
+
+.dialogBtn.confirm.isWarning {
+    background-color: #c62828;
+    box-shadow: 0 2px 5px rgba(198, 40, 40, 0.25);
 }
